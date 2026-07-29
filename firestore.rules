@@ -1,0 +1,15 @@
+rules_version = '2';
+
+// Each task document has a "userId" field set to the Firebase Auth uid
+// of whoever created it. These rules make sure a signed-in user can only
+// read, update, or delete their OWN tasks — never anyone else's.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /tasks/{taskId} {
+      allow read, update, delete: if request.auth != null
+                                    && request.auth.uid == resource.data.userId;
+      allow create: if request.auth != null
+                     && request.auth.uid == request.resource.data.userId;
+    }
+  }
+}
